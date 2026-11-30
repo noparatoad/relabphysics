@@ -51,9 +51,10 @@
   id="studentEmail" 
   name="studentEmail" 
   required
-  pattern="^[a-zA-Z]+_[a-zA-Z][0-9]?@(su\.ac\.th|silpakorn\.edu)$"
-  title="รูปแบบอีเมลไม่ถูกต้อง (ต้องเป็น นามสกุล_อักษรชื่อแรก@silpakorn.edu เช่น surname_n@silpakorn.edu)"
-  placeholder="เช่น surname_n@silpakorn.edu"
+  autocapitalize="none"
+  pattern="^([a-zA-Z]+_[a-zA-Z][0-9]?@(su\.ac\.th|silpakorn\.edu)|[a-zA-Z0-9.+]+@gmail\.com)$"
+  title="ใช้อีเมลมหาวิทยาลัย (เช่น surname_n@silpakorn.edu) หรืออีเมล Gmail (เช่น example@gmail.com)"
+  placeholder="เช่น surname_n@silpakorn.edu หรือ example@gmail.com"
   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm">
 <small class="text-gray-500 text-xs mt-1 block">
   ⚠️ ผลการอนุมัติจะส่งไปยังอีเมลนี้ กรุณาตรวจสอบตัวสะกดให้ถูกต้อง
