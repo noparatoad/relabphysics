@@ -273,6 +273,20 @@ window.addEventListener('load', function() {
 
 let lastFetchedId = "";
 
+let myRequests = [];   // รายการที่นักศึกษาคนนี้เคยขอไว้แล้ว
+
+function normText(s) {
+    return (s || "").toString().replace(/\s+/g, '').replace(/[–—−]/g, '-').toLowerCase();
+}
+function normSlot(s) {
+    const noCode = (s || "").toString().replace(/\(\s*\d{6}\s*\)\s*$/, '');
+    return normText(noCode);
+}
+function isAlreadyRequested(exp, slotValue) {
+    return myRequests.some(r => normText(r.experiment) === normText(exp) &&
+                                normSlot(r.slot) === normSlot(slotValue));   // เดิม normText
+}
+        
 document.getElementById('studentId').addEventListener('blur', fetchStudentData);
 document.getElementById('studentId').addEventListener('keypress', function(e) {
     if (e.key === 'Enter') {
@@ -327,7 +341,12 @@ function fetchStudentData() {
 
     statusText.className = "text-xs text-indigo-500 mt-1 block";
     statusText.innerText = "⏳ กำลังค้นหาข้อมูล...";
-
+        callApi('getStudentRequests', { studentId: studentId })
+        .then(function(r) {
+            myRequests = (r && r.requests) ? r.requests : [];
+            if (document.getElementById('experimentName').value) onExperimentChange();
+        })
+        .catch(function() { myRequests = []; });
         callApi('getStudentInfo', { studentId: studentId })
         .then(function(res) {
             if (res.success) {
@@ -562,9 +581,17 @@ function onExperimentChange() {
             return;
         }
 
+        const optValue = `${slot.slotText} (${subCode})`;
+
+        // 3) รอบที่นักศึกษาเคยขอไว้แล้วในการทดลองเดียวกัน -> ห้ามเลือกซ้ำ
+        if (isAlreadyRequested(selectedExp, optValue)) {
+            makeupSelect.innerHTML += `<option value="" disabled class="text-amber-500">${slot.slotText} [คาบวิชา: ${subCode}] (คุณขอรอบนี้ไปแล้ว)</option>`;
+            return;
+        }
+
         if (slot.remain > 0) {
             hasOpenSeat = true;
-            makeupSelect.innerHTML += `<option value="${slot.slotText} (${subCode})">${slot.slotText} [คาบวิชา: ${subCode}] (ว่าง ${slot.remain} ที่)</option>`;
+            makeupSelect.innerHTML += `<option value="${optValue}">${slot.slotText} [คาบวิชา: ${subCode}] (ว่าง ${slot.remain} ที่)</option>`;
         } else {
             makeupSelect.innerHTML += `<option value="" disabled class="text-rose-400">${slot.slotText} [คาบวิชา: ${subCode}] (เต็มแล้ว)</option>`;
         }
@@ -661,6 +688,7 @@ function onExperimentChange() {
             document.getElementById('makeupForm').reset();
             document.getElementById('idStatus').innerText = "";
             lastFetchedId = "";
+            myRequests = [];
             onSubjectChange();
             resetBtn();
         })
