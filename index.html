@@ -106,7 +106,15 @@
                 <label class="block text-sm font-medium text-slate-700 mb-1">สาเหตุที่ขาดเรียน *</label>
                 <textarea id="reason" rows="2" required placeholder="ระบุเหตุผล เช่น ป่วย มีใบรับรองแพทย์ หรือติดราชการทางมหาวิทยาลัย" class="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
             </div>
-
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">เบอร์โทรศัพท์ติดต่อ *</label>
+                <input type="tel" id="contactPhone" required inputmode="numeric" maxlength="10"
+                       pattern="0[0-9]{9}"
+                       title="กรอกเบอร์โทรศัพท์ 10 หลัก ขึ้นต้นด้วย 0 เช่น 0812345678"
+                       placeholder="เช่น 0812345678"
+                       class="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500">
+                <p class="text-xs text-slate-400 mt-1">* ใช้สำหรับให้เจ้าหน้าที่/อาจารย์ติดต่อกลับ กรอกเฉพาะตัวเลข 10 หลัก</p>
+            </div>
             <!-- แนบไฟล์ -->
             <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1">เอกสารหรือรูปรับรองการขาดเรียน (หากมี)</label>
@@ -294,7 +302,9 @@ document.getElementById('studentId').addEventListener('keypress', function(e) {
         fetchStudentData();
     }
 });
-
+document.getElementById('contactPhone').addEventListener('input', function() {
+    this.value = this.value.replace(/\D/g, '').slice(0, 10);
+});
 // ตั้งค่า <select> ให้ตรงกับค่าที่ได้จากฐานข้อมูล
 // - เทียบแบบตัดช่องว่าง/ขีดชนิดต่างๆ
 // - allowCodeMatch = true จะจับคู่ด้วยรหัสวิชา (คำแรก) ด้วย
@@ -645,6 +655,7 @@ function onExperimentChange() {
                 experimentName: document.getElementById('experimentName').value,
                 absentDate: document.getElementById('absentDate').value,
                 reason: document.getElementById('reason').value.trim(),
+                contactPhone: document.getElementById('contactPhone').value.trim(),
                 makeupSlot: document.getElementById('makeupSlot').value
             };
 
@@ -803,6 +814,7 @@ document.getElementById('adminPassword').addEventListener('keypress', function(e
                 const matchSearch = (r.studentId.toLowerCase().includes(searchKeyword)) || 
                                     (r.name.toLowerCase().includes(searchKeyword)) ||
                                     (r.email.toLowerCase().includes(searchKeyword)) || // เพิ่มการค้นหาด้วยอีเมล
+                                    ((r.phone || '').includes(searchKeyword)) ||
                                     (r.subject.toLowerCase().includes(searchKeyword));
                 return matchStatus && matchSearch;
             });
@@ -863,6 +875,9 @@ document.getElementById('adminPassword').addEventListener('keypress', function(e
                             <div class="font-medium text-slate-800">${r.name}</div>
                             <div class="text-xs text-slate-400">
                                 <a href="mailto:${r.email}" class="hover:underline text-indigo-600">${r.email}</a>
+                            </div>
+                            <div class="text-xs text-slate-500">
+                                📞 ${r.phone && r.phone !== '-' ? `<a href="tel:${r.phone}" class="hover:underline text-emerald-600">${r.phone}</a>` : '-'}
                             </div>
                         </td>
                         <td class="p-3 text-xs">
